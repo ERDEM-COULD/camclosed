@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>3D Yazı Animasyonu</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #111;
+    overflow: hidden;
+    perspective: 1000px; /* 3D perspektif */
+    color: white;
+    font-family: Arial, sans-serif;
+  }
+
+  .text-container {
+    position: absolute;
+    top: -100px; /* başlangıç yukarıda */
+    transform-style: preserve-3d;
+    font-size: 2em;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .text {
+    transform: rotateX(-10deg); /* yukarı bakıyormuş gibi hafif eğim */
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+
+<div class="text-container">
+  <div class="text">Bu kişi kamerasını geçici olarak kapattı.</div>
+</div>
+
+<script>
+const container = document.querySelector('.text-container');
+const screenHeight = window.innerHeight;
+
+let position = -100; // başlangıç pozisyonu
+let speed = 3; // yavaş hareket
+let isResetting = false;
+
+function animate() {
+  if (!isResetting) {
+    position += speed;
+    container.style.top = position + 'px';
+
+    // ekranın altına gelirse yukarıdan yeniden başlat
+    if (position > screenHeight) {
+      isResetting = true;
+      container.style.top = '-100px';
+      container.style.clipPath = 'inset(100% 0 0 0)'; 
+      
+      setTimeout(() => {
+        container.style.transition = 'clip-path 1.2s linear';
+        container.style.clipPath = 'inset(0 0 0 0)';
+        setTimeout(() => {
+          container.style.transition = '';
+          position = -100;
+          isResetting = false;
+        }, 1200);
+      }, 50);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
